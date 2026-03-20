@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Macro Trader - FATOR X</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #212529;
+            padding: 1rem;
+        }
+
+        header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #0a3d62;
+        }
+
+        .status {
+            font-size: 0.9rem;
+            color: #495057;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .status span:first-child {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #28a745;
+            margin-right: 0.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: #0a3d62;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #ciclo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 0.5rem;
+            border-radius: 0.3rem;
+        }
+
+        .metricas {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: #495057;
+        }
+
+        #decisao {
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 0.7rem;
+            border-radius: 0.3rem;
+            text-align: center;
+        }
+
+        .detalhe {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.8rem;
+        }
+
+        .evento {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.7rem 0;
+            border-bottom: 1px solid #f1f3f5;
+            font-size: 0.9rem;
+        }
+
+        .evento:last-child {
+            border: none;
+        }
+
+        .impacto {
+            font-weight: bold;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.2rem;
+            font-size: 0.8rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: #0a3d62;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Classes de cor dinâmicas */
+        .contracao { background: rgba(220,53,69,0.1); color: #dc3545; }
+        .transicao { background: rgba(255,193,7,0.1); color: #ffc107; }
+        .expansao { background: rgba(28,179,89,0.1); color: #1cb359; }
+        .alto { background: rgba(220,53,69,0.1); color: #dc3545; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📊 Macro Trader - FATOR X</h1>
+        <div class="status">
+            <span></span>
+            <span>Ativo | Última atualização: <span id="atualizacao">--/--/--</span></span>
+        </div>
+    </header>
+
+    <div class="card">
+        <h2>⚙️ Ciclo Econômico Atual</h2>
+        <div id="ciclo">Carregando...</div>
+        <div class="metricas">
+            <p>Juros Selic: <span id="juros">--</span>%</p>
+            <p>Inflação IPCA: <span id="inflacao">--</span>%</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🎯 Decisão de Trade</h2>
+        <div id="decisao">Carregando...</div>
+        <div class="detalhe">Recomendação baseada em análise macroeconômica</div>
+    </div>
+
+    <div class="card">
+        <h2>📅 Calendário Econômico</h2>
+        <div id="eventos">
+            <div class="evento">
+                <span>Carregando dados...</span>
+            </div>
+        </div>
+    </div>
+
+    <button id="atualizar">🔄 Atualizar Dados</button>
+
+    <script>
+        // Elementos simples
+        const ciclo = document.getElementById('ciclo');
+        const juros = document.getElementById('juros');
+        const inflacao = document.getElementById('inflacao');
+        const decisao = document.getElementById('decisao');
+        const eventos = document.getElementById('eventos');
+        const atualizacao = document.getElementById('atualizacao');
+        const btnAtualizar = document.getElementById('atualizar');
+
+        // Função para formatar data
+        function formatarData() {
+            const d = new Date();
+            return `${d.getDate().toString().padStart(2,0)}/${(d.getMonth()+1).toString().padStart(2,0)}/${d.getFullYear()}`;
+        }
+
+        // Função para carregar dados (rápida)
+        function carregarDados() {
+            // Dados macro
+            const taxaJuros = 14.75;
+            const taxaInflacao = 3.9;
+            let cicloAtual = '';
+            let decisaoAtual = '';
+            let classeCiclo = '';
+
+            // Lógica simplificada
+            if (taxaJuros > 13 && taxaInflacao > 4) {
+                cicloAtual = 'Contração 📉';
+                decisaoAtual = 'Priorizar PUT (Venda)';
+                classeCiclo = 'contracao';
+            } else if (taxaJuros > 10 && taxaInflacao <= 4) {
+                cicloAtual = 'Transição 🔄';
+                decisaoAtual = 'Operar curto prazo';
+                classeCiclo = 'transicao';
+            } else {
+                cicloAtual = 'Expansão 🚀';
+                decisaoAtual = 'Priorizar CALL (Compra)';
+                classeCiclo = 'expansao';
+            }
+
+            // Atualiza elementos
+            atualizacao.textContent = formatarData();
+            juros.textContent = taxaJuros;
+            inflacao.textContent = taxaInflacao;
+            ciclo.textContent = cicloAtual;
+            ciclo.className = classeCiclo;
+            decisao.textContent = decisaoAtual;
+            decisao.className = classeCiclo;
+
+            // Atualiza eventos
+            const listaEventos = [
+                { time: '09:00', event: 'IPCA Brasil', impact: 'Alto' },
+                { time: '10:30', event: 'Payroll EUA', impact: 'Alto' },
+                { time: '15:00', event: 'Taxa de Juros FED', impact: 'Alto' }
+            ];
+
+            eventos.innerHTML = '';
+            listaEventos.forEach(e => {
+                eventos.innerHTML += `
+                    <div class="evento">
+                        <span>${e.time}</span>
+                        <span>${e.event}</span>
+                        <span class="impacto alto">${e.impact}</span>
+                    </div>
+                `;
+            });
+        }
+
+        // Carrega dados ao abrir e ao clicar no botão
+        window.onload = carregarDados;
+        btnAtualizar.onclick = carregarDados;
+    </script>
+</body>
+</html>
+
